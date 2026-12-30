@@ -1791,6 +1791,13 @@ function achievementShareText(){
  return headline+(link?'\nJogue aqui: '+link:'');
 }
 let renderedResults=null;
+function runTitle({evaded,trips,stars}){
+ // Os desvios de projéteis só diferenciam partidas com 1 a 3 tropeços e boa coleta.
+ if(trips===0)return 'Mestre do Pulinho';
+ if(trips>3)return 'Tropica mas não cai';
+ if(stars<87)return 'Eu sou a estrela';
+ return evaded>10?'Mestre dos Desvios':'Colecionador de Estrelas'
+}
 function results(){
  renderedResults=g;
  $('ending').scrollTop=0;$('letter').replaceChildren();
@@ -1805,7 +1812,7 @@ function results(){
  textAt('runTrips',String(g.trips));
  textAt('runDodges',String(g.evaded));
  textAt('runClass',role());
- textAt('award',g.evaded>=3?'Mestre dos Desvios':g.trips===0?'Lenda da Superação':g.stars>=42?'Colecionador de Estrelas':g.clears>=18?'Mestre dos Saltos':g.trips>=12?'Especialista em Dar a Volta por Cima':'Caçador de Boletos');
+ textAt('award',runTitle(g));
  renderAchievements();
  let row=$('endButtons');row.replaceChildren();const save=btn(row,'SALVAR CARTÃO DE ANO-NOVO',()=>{modal('save',save);download()},'main');const share=btn(row,'COMPARTILHAR NO WHATSAPP',()=>modal('share',share));
  btn(row,'JOGAR NOVAMENTE',()=>start(),'replay');
