@@ -326,7 +326,7 @@ body:not(.keyboard) #controlsGuide{display:none}
 'use strict';
 // Configuração editável. A URL vazia ativa a detecção conservadora de hospedagem.
 const C={
- speedrunLimit:180,
+ speedrunLimit:165,
  url:'',year:2026,next:2027,credit:'Nivaldo Júnior + GPT 6.3',
  months:'Janeiro Fevereiro Março Abril Maio Junho Julho Agosto Setembro Outubro Novembro Dezembro'.split(' '),
  classes:[['Guerreiro','Guerreira','Para quem enfrenta os problemas de frente!'],['Mago','Maga','Para quem resolve tudo na base da magia!'],['Arqueiro','Arqueira','Para quem prefere resolver os problemas de longe!']],
@@ -414,13 +414,16 @@ function start(skip=false){
  games++;paused=false;resume=0;clock=0;fx=[];clearKeys();g={m:0,team:lineup(),tips:!skip,won:0,hits:0,stars:0,damageTaken:0,finishSeconds:null,vital:100,blink:0,evaded:0,dodgeLesson:0,taunt:'',tauntTime:0,tauntCount:0,heroSpeech:0,missile:null,trips:0,clears:0,air:0,y:0,land:0,road:0,objects:[],enemy:null,hp:0,phase:0,enc:0,id:0,spent:0,combo:0,shots:[],cool:0,swing:0,freeze:0,ouch:0,protect:0,bad:null,flash:0,alert:0,run:0,origin:0,january:null,speed:0,note:'',noteTime:0,remind:0,boss:false,secs:0};
  music(0);go(skip?'count':'help1');if(skip)sound('count')
 }
+// Janeiro mantém o ritmo original. O chefão usa o mesmo teto de dezembro.
+function monthProgress(){return clamp(g.m/(C.months.length-1))}
+function roadPace(){return 1+.24*monthProgress()}
 function road(){
  // A vitória já reinicia a corrida. Reserve ainda uma folga para a largura
  // da silhueta antes de deixar o primeiro objeto entrar na tela.
  let n=C.counts[g.m],lead=g.m?Math.max(C.travel,C.portraitTravel):Math.max(C.first,C.firstPortrait);
  let first=Math.max(C.free+lead+.23-(g.m?.56:0),g.m===0?4.85:3.91);
  g.origin=g.road;if(g.m===1)g.january=g.origin;
- g.run=0;g.speed=g.m?1:0;g.enemy=null;g.combo=0;g.objects=[];
+ g.run=0;g.speed=g.m?roadPace():0;g.enemy=null;g.combo=0;g.objects=[];
  let i=g.m===0?0:C.counts.slice(0,g.m).reduce((a,b)=>a+b,0);
  for(let j=0;j<n;j++){
   let at=first+j*Math.max(C.gap,C.jump+C.recover+.05);
@@ -484,7 +487,7 @@ function stumble(o){
  damage(C.tripDamage);g.heroSpeech++;g.note=C.fail[(g.trips-1)%C.fail.length];g.noteTime=1.7;burst(o.kind===1?'splash':o.kind===4?'paper':'dust',.22,.25,15);sound(o.kind===2?'slip':'trip');go('recover')
 }
 function advance(dt){
- g.speed=state==='recover'?.45:Math.min(1,g.speed+dt*1.7);
+ g.speed=state==='recover'?.45:Math.min(roadPace(),g.speed+dt*1.7);
  g.road+=dt*g.speed;g.run=g.road-g.origin;
  for(let o of g.objects){
   let d=o.world-g.road;
@@ -510,7 +513,7 @@ function battle(dt){
  g.nextBad-=dt;g.alert=g.nextBad<=C.windup?g.nextBad:0;
  if(g.nextBad<=0){
   if(g.tips&&g.dodgeLesson===0)g.dodgeLesson=1;
-  g.bad={age:0,origin:enemyX(),duration:C.travelShot*combatRange(C.reach)/combatRange(C.shotRange),symbol:g.boss?['▤','$','◷'][g.phase]:g.enemy.attack};g.nextBad=3.4
+  g.bad={age:0,origin:enemyX(),duration:C.travelShot*combatRange(C.reach)/combatRange(C.shotRange)/(1+.17*monthProgress()),symbol:g.boss?['▤','$','◷'][g.phase]:g.enemy.attack};g.nextBad=3.4
  }
  if(g.bad){
   g.bad.age+=dt;
@@ -542,7 +545,8 @@ function tick(dt){
  for(let key of ['cool','swing','land','flash','freeze','blink','protect','ouch','noteTime','tauntTime'])g[key]=Math.max(0,g[key]-dt);
  if(state!=='phase'){
   if(g.air){
-   g.air+=dt;let k=g.air/C.jump;g.y=4*C.height*k*(1-k);
+   // Encurta o salto na pista em até 5%, mantendo altura e salto de combate.
+   g.air+=dt*(state==='run'?1+.05*monthProgress():1);let k=g.air/C.jump;g.y=4*C.height*k*(1-k);
    if(k>=1){g.y=g.air=0;g.land=.14;burst('dust',.22,0,5)}
   }
   if(running()||fight())tryJump()
@@ -551,9 +555,9 @@ function tick(dt){
  switch(state){
  case 'count':if(Math.floor(t/.8)!==Math.floor((t-dt)/.8))sound(t>=2.39?'ready':'count');if(t>=3.15)road();break;
  case 'run':case 'recover':advance(dt);if(state==='run')fire();break;
- case 'approach':g.speed=1-clamp(t/C.approach);g.road+=dt*g.speed;if(t>=C.approach)introduce();break;
+ case 'approach':g.speed=roadPace()*(1-clamp(t/C.approach));g.road+=dt*g.speed;if(t>=C.approach)introduce();break;
  case 'fight':case 'bossFight':battle(dt);break;
- case 'victory':g.speed=clamp((t-.37)*1.44);g.road+=dt*g.speed;if(t>(g.m===11?2.46:C.celebrate)&&g.since>=3.1)go('month');break;
+ case 'victory':g.speed=roadPace()*clamp((t-.37)*1.44);g.road+=dt*g.speed;if(t>(g.m===11?2.46:C.celebrate)&&g.since>=3.1)go('month');break;
  case 'month':g.road+=dt*g.speed;if(t>.11){if(g.m===11){g.boss=true;g.speed=0;encounter()}else{
   g.note=g.enemy.line;g.m++;road();g.noteTime=1.62
  }}break;
