@@ -1,7 +1,7 @@
 # superando2026
 Joguinho feito com o GPT 6.3 para desejar Feliz Ano Novo pra família xD
 
-🎮 SUPER ANDO 2026
+🎮 **SUPER**ANDO 2026
 
 **A incrível missão de chegar a 2027!**
 
