@@ -29,5 +29,9 @@ A cada partida, você enfrenta 12 dos 27 monstrinhos e, depois, **O Grande 2026*
 Baixe o arquivo [index.html](./index.html) usando **Download raw file** e abra-o no navegador. O jogo inteiro, incluindo as ilustrações, a música e os efeitos sonoros, está nesse arquivo.
 
 ---
+## 👨‍💻 Desenvolvimento
 
-Criado por **Nivaldo Júnior** com a ajuda do **GPT 6.3**. Feliz Ano-Novo! 🎆
+- **Nivaldo Júnior (@bezeho)** — Idealização, direção criativa e testes.
+- **OpenAI Codex (GPT 6.3)** — Programação, ilustrações e implementação.
+
+Feliz Ano-Novo! 🎆
