@@ -326,7 +326,7 @@ body:not(.keyboard) #controlsGuide{display:none}
 'use strict';
 // Configuração editável. A URL vazia ativa a detecção conservadora de hospedagem.
 const C={
- speedrunLimit:165,
+ speedrunLimit:160,
  url:'',year:2026,next:2027,credit:'Nivaldo Júnior + GPT 6.3',
  months:'Janeiro Fevereiro Março Abril Maio Junho Julho Agosto Setembro Outubro Novembro Dezembro'.split(' '),
  classes:[['Guerreiro','Guerreira','Para quem enfrenta os problemas de frente!'],['Mago','Maga','Para quem resolve tudo na base da magia!'],['Arqueiro','Arqueira','Para quem prefere resolver os problemas de longe!']],
@@ -1590,7 +1590,7 @@ function refresh(){
  else{panel.removeAttribute('role');panel.removeAttribute('aria-modal')}
  $('menu').hidden=!show||!!resume;$('menu').className=overlay?'modal':help?'help':'';
  if(overlay==='credits'){
-  menu('Créditos','SUPERANDO '+C.year);add(panel,'p',C.credit,'display');add(panel,'p','Arte e efeitos criados para o jogo. Trilha original gerada com Sound da OpenAI.');
+  menu('Créditos','SUPERANDO '+C.year);add(panel,'p',C.credit,'display');add(panel,'p','Célere • '+speedrunGoal());add(panel,'p','Arte e efeitos criados para o jogo. Trilha original gerada com Sound da OpenAI.');
   add(panel,'p','Lilita One • Juan Montoreano • SIL Open Font License 1.1. Licença completa incorporada ao HTML.');
   let a=add(panel,'a','github.com/google/fonts/tree/main/ofl/lilitaone');a.style.overflowWrap='anywhere';a.href='https://github.com/google/fonts/tree/main/ofl/lilitaone';a.target='_blank';a.rel='noopener noreferrer';
   btn(add(panel,'div','','row'),'VOLTAR',closeModal,'main');return
@@ -1716,13 +1716,13 @@ function formatRunTime(seconds){
  const total=Math.round(seconds*100),minutes=Math.floor(total/6000);
  return minutes+':'+String(Math.floor(total/100)%60).padStart(2,'0')+','+String(total%100).padStart(2,'0');
 }
+function speedrunGoal(){return 'Meta de '+formatRunTime(C.speedrunLimit).replace(/,00$/,'')+' ou menos.'}
 function runAchievements(run,heroine){
  const totalStars=C.counts.reduce((sum,count)=>sum+count,0)*3;
- const limit=C.speedrunLimit;
  const finished=run.finishSeconds!=null;
  const achievements=[
   {icon:'shield',name:'Incólume',earned:finished&&run.damageTaken===0,description:run.damageTaken===0?'Nenhum dano sofrido.':run.damageTaken===1?'1 ocorrência de dano.':run.damageTaken+' ocorrências de dano.'},
-  {icon:'clock',name:'Célere',earned:finished&&run.finishSeconds<=limit+1e-8,description:'Meta de '+formatRunTime(limit).replace(/,00$/,'')+' ou menos.'},
+  {icon:'clock',name:'Célere',earned:finished&&run.finishSeconds<=C.speedrunLimit+1e-8,description:speedrunGoal()},
   {icon:'star',name:'Estrelinha',earned:finished&&run.stars===totalStars,description:run.stars+' de '+totalStars+' estrelas coletadas.'}
  ];
  achievements.push({icon:'crown',name:heroine?'Conquistadora':'Conquistador',earned:achievements.every(item=>item.earned),description:'Desbloqueie as três conquistas anteriores na mesma partida.'});
