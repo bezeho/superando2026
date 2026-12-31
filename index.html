@@ -381,7 +381,7 @@ const C={
  counts:[2,3,3,3,2,3,3,3,2,3,3,3],
  fail:['Tropeçar faz parte!','Levantei e vou em frente!','Um passo de cada vez.','O chão estava com saudade!','Tropeçar faz parte!','Ainda dá pra tentar de novo!','Eu consigo!','Foi de propósito!','Tropeçar faz parte!','Respira e continua!','Cada salto me ensina algo.','Ninguém viu, né?'],
  tutorial:['À esquerda, toque em PULAR para saltar sobre os obstáculos. À direita, toque em ATACAR para derrotar os monstrinhos!','Você corre automaticamente. Leia a fala do monstrinho e confirme para lutar. Segure ATACAR para repetir os golpes.'],
- quotes:['VOCÊ ACHA QUE CONSEGUE ME SUPERAR?','CALMA! AINDA TENHO ALGUNS BOLETOS!','QUER SABER? EU TAMBÉM QUERO QUE ESSE ANO ACABE!'],
+ phaseLines:['CALMA! AINDA TENHO ALGUNS BOLETOS!','QUER SABER? EU TAMBÉM QUERO QUE ESSE ANO ACABE!'],
  moods:['O Arrogante','O Desesperado','O Enfurecido'],
  message:`🎆 FELIZ 2027, [NOME]!
 
@@ -422,7 +422,7 @@ const catalog=[[0, "Boletossauro", "dinossauro de boletos", "Pago! Ou quase...",
  return {id,name,look,line,intro,color:palette[id],fixedMonth,category:heart?'emoção':'cotidiano',month:fixedMonth??(heart?11:[1,3,5,8,2,4,9,7,2,4][id%10]),
  animation:id%4,attack:'$ $ $ % ◷ ! - @ ☀ $ ? ? ))) % ! $ $ ! ⚽ ? ◷ ? ! ☂ ? $ $ ! ! ◷ ! ☂ ?'.split(' ')[id]};
 });
-const bossData={id:33,name:'O Grande 2026',intro:'Achou que eu ia acabar tão fácil assim? Quero ver você me superar!',color:'#ffdf90',attack:'$',animation:2};
+const bossData={id:33,name:'O Grande 2026',intro:'',color:'#ffdf90',attack:'$',animation:2};
 const $=id=>document.getElementById(id), clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t),pick=a=>a[Math.floor(Math.random()*a.length)],many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i));
 let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',e=>reduced=e.matches);
@@ -588,9 +588,12 @@ function battle(dt){
   if(g.bad.age>=g.bad.duration){
    if(g.y<.46&&g.protect<=0){
     damage(g.boss?C.bossDamage:C.damage);g.ouch=.32;g.protect=.88;
-    const taunts=g.boss?['Já cansou, estrelinha?','Pula alto, que o ano é longo!','Meu calendário ainda tem fôlego!','Cadê seu pulinho de campeão?']:['Cadê seu pulinho?','Já cansou, estrelinha?','Quase! Vai mais um pulinho?','Ops! Meu projétil queria um abraço.','Te peguei de pantufa!','Esse pulinho ficou pra depois?'];
-    g.taunt=taunts[g.tauntCount++%taunts.length];g.tauntTime=speechTiming(g.taunt,g.boss?'boss':'monster').duration+C.step;
-    if(g.boss&&g.phase>0)g.tauntTime=Math.min(g.tauntTime,g.phase===2?.22:1.2);
+    // O chefão só fala nas duas mudanças de fase.
+    if(!g.boss){
+     const taunts=['Cadê seu pulinho?','Já cansou, estrelinha?','Quase! Vai mais um pulinho?','Ops! Meu projétil queria um abraço.','Te peguei de pantufa!','Esse pulinho ficou pra depois?'];
+     g.taunt=taunts[g.tauntCount++%taunts.length];
+     g.tauntTime=speechTiming(g.taunt,'monster').duration+C.step
+    }
     jumpQ=attackQ=0;sound('ouch');burst('dust',.22,.5,6)
    }else{
     // Um desvio vira só animação. Continua além do jogador mesmo na vitória.
@@ -1872,7 +1875,7 @@ function hud(){
   head=g.enemy.line;reply=true
  }else if(ready||state==='phase'){
   head=g.enemy.name+(boss?' • '+C.moods[g.phase]:'');hp=true;
-  if(state==='phase')sub=C.quotes[g.phase];
+  if(state==='phase')sub=C.phaseLines[g.phase-1];
   else if(taunt)sub=g.taunt
  }else if(state==='finish'){head='2026 FOI DERROTADO!';reply=true}
  else if(state==='portal'){head='2027 À VISTA!';sub='Prepare-se para a contagem regressiva!'}
