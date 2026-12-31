@@ -71,6 +71,7 @@ input,textarea{width:100%;max-width:390px;border:2px solid #6f5fa8;border-radius
 #menu.help{bottom:20%;background:transparent;padding-top:var(--top)}
 #menu.help .panel{max-width:540px}
 #ending{background:transparent;padding-top:26vh;display:block}
+#ending[inert]{visibility:hidden}
 #ending .panel{max-width:630px;margin:0 auto 30px}
 #letter{text-align:left;font-size:clamp(16px,2.2vh,19px);line-height:1.55;font-weight:500}
 #letter h1{text-align:center;color:#6d39b6}
@@ -109,7 +110,17 @@ input,textarea{width:100%;max-width:390px;border:2px solid #6f5fa8;border-radius
 .achievementStatus{display:inline-block;white-space:nowrap;font-size:.78em;font-weight:800;color:#51416d;margin-left:.55em}
 #shareText{height:160px;text-align:left;font-size:16px}
 #preview{width:min(100%,280px);display:block;margin:auto;border-radius:12px}
-#menu.modal{background:#1c113ebf;z-index:5}
+#menu.modal{background:#1c113ebf;z-index:5;padding-top:calc(16px + var(--top))}
+#menu.modal .display{text-wrap:balance}
+@media(max-height:420px) and (orientation:landscape){
+ #menu.modal{padding-block:var(--top) calc(8px + var(--bot))}
+ #panel.credits{max-width:580px;padding:10px 16px;font-size:14px}
+ #panel.credits .tag{margin-bottom:2px}
+ #panel.credits p{margin:5px auto}
+ #panel.credits .row{margin:9px auto 6px}
+}
+#menu.modal #preview{margin-top:12px}
+#play:focus{outline:none}
 small{display:block;margin-top:10px}
 @media(max-width:780px){
  #hud{right:calc(var(--side) + 101px);gap:4px 8px;flex-wrap:wrap;font-size:16px;padding:6px 10px;border-radius:15px}
@@ -178,7 +189,7 @@ small{display:block;margin-top:10px}
  #panel.naming p{margin:6px auto}
  #panel.naming .row{margin-top:12px}
 }
-/* As dicas de teclado aparecem somente em paisagem. */
+/* Atalhos visuais para telas horizontais com teclado. */
 kbd{display:inline-block;white-space:nowrap;font:normal 16px/1 Lilita,system-ui;letter-spacing:.02em;background:#fffdf6;color:var(--ink);padding:4px 8px 5px;border:2px solid var(--ink);border-radius:8px;box-shadow:inset 0 -3px #cfc3eb,0 2px #261644}
 .keys,#escKey{display:none}
 .keyboard .keys{display:flex;align-items:center;justify-content:center;gap:7px}
@@ -330,7 +341,7 @@ body:not(.keyboard) #controlsGuide{display:none}
 <div id="actions"><div id="phrase">2026 não foi fácil... <b>Mas você chegou até aqui!</b></div>
 <button class="main" id="begin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4 Q4 1 7 2 L22 11 Q24 12 22 13 L7 22 Q4 23 4 20Z"/></svg>VAMOS SUPERAR!</button>
 <div id="by"></div></div><button id="creditsOpen">Créditos</button></div>
-<div id="play" hidden>
+<div id="play" tabindex="-1" hidden>
 <div id="hud"><span id="who"></span><span id="month"></span><span id="marks"></span><span id="points"></span></div>
 <div id="vital" role="meter" aria-label="Vida do personagem" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20Q-2 10 2 4Q6 -2 12 4Q18 -2 22 4Q26 10 12 20Z"/></svg><span id="meter"><i id="bar"></i></span></div>
 <div id="tip" role="status"><div id="chapter"></div><div id="headline"></div><div id="life"></div><div id="sub"></div></div><div id="big" role="status"></div>
@@ -352,7 +363,7 @@ body:not(.keyboard) #controlsGuide{display:none}
 'use strict';
 // Configuração editável. A URL vazia ativa a detecção conservadora de hospedagem.
 const C={
- speedrunLimit:180,
+ speedrunLimit:160,
  url:'',year:2026,next:2027,credit:'Nivaldo Júnior + GPT 6.3',
  months:'Janeiro Fevereiro Março Abril Maio Junho Julho Agosto Setembro Outubro Novembro Dezembro'.split(' '),
  classes:[['Guerreiro','Guerreira','Para quem enfrenta os problemas de frente!'],['Mago','Maga','Para quem resolve tudo na base da magia!'],['Arqueiro','Arqueira','Para quem prefere resolver os problemas de longe!']],
@@ -360,7 +371,7 @@ const C={
  colors:['#ff536d','#9961fe','#15bf89'],ink:'#251b4e',gold:'#ffcd38',music:.44,effects:.065,
  jump:1,buffer:.15,height:1.32,step:1/120,recover:.66,
  // Tempo de travessia da borda direita ao centro do herói em ritmo normal.
- travel:2.70,portraitTravel:2.32,first:3.05,firstPortrait:2.8,gap:1.86,free:1.52,
+ travel:2.70,portraitTravel:2.32,gap:1.86,free:1.52,
  contact:.115,clearance:.36,cueStart:.78,cueEnd:.21,starStep:.245,
  // Mês fixo por ID do monstro. Seleção em junho, BETs em julho e calor em dezembro.
  fixedMonths:{18:6,16:7,8:12},
@@ -374,7 +385,7 @@ const C={
  moods:['O Arrogante','O Desesperado','O Enfurecido'],
  message:`🎆 FELIZ 2027, [NOME]!
 
-Durante esta aventura, você encontrou obstáculos que precisou pular, desafios que precisou enfrentar e alguns tropeços que fizeram você dar boas risadas.
+Durante esta aventura, você passou por obstáculos, enfrentou monstrinhos e chegou até aqui.
 
 E, pensando bem... talvez 2026 tenha sido um pouco assim também.
 
@@ -406,10 +417,10 @@ Nivaldo Júnior`,
  end:'Feliz Ano-Novo! 🎆'
 };
 const palette=['#7fd963','#ff6479','#9c7afa','#58bff6','#ff8460','#50d6bc','#aa95df','#90b3e7','#ffc33d','#695daa','#fff0cf','#8adbf7','#83caee','#ffa042','#7398c7','#ca7b49','#45d999','#725db2','#fff9df','#ffc640','#b28d77','#eef5ff','#7ee3ee','#95a1c6','#ad87f8','#83f6dc','#ff96bf','#ed547e','#efbc39','#fcedff','#c47353','#769ace','#9e6cdc'];
-const catalog=[[0, "Boletossauro", "dinossauro de boletos", "Pago! Ou quase...", "Você pagou uma conta? Nasceram mais duas!"], [1, "Monstro do IPVA", "carro dentuço", "Já pode dirigir em paz!", "Belo carro! Já separou a minha parte?"], [2, "Fatura Infinita", "cartão com chifres", "Limite emocional restaurado!", "Passei só um cafezinho… em doze vezes!"], [3, "Supermercadão", "carrinho furioso", "Só vim comprar pão!", "Entrou pra comprar pão? Levo seu carrinho inteiro!"], [5, "Grupo da Família", "celular com 999 notificações", "Silenciado por um ano!", "Bom dia! Encaminhei só mais 999 mensagens."], [6, "Áudio de 8 Minutos", "microfone gigante", "Escutado em 2x!", "Vou ser breve. Senta que lá vem história!"], [7, "Reunião Desnecessária", "notebook de gravata", "Poderia ter sido um e-mail!", "Vamos marcar uma reunião pra decidir a próxima?"], [8, "Calor de 50°", "sol suando em chamas", "Sensação térmica de air fryer!", "Até o ventilador pediu férias!"], [9, "Golpe do Pix", "criaturinha mascarada com celular", "Não cliquei no link!", "É só clicar aqui pra ganhar… uma dor de cabeça!"], [10, "Fake News", "jornal de nariz comprido", "Fonte? Vozes da minha cabeça!", "É verdade sim! Recebi no grupo da família!"], [12, "Wi-Fi Instável", "roteador com pernas", "Reconectando à realidade...", "Na hora do gol, eu travo!"], [14, "Academia Abandonada", "haltere chorando", "Pelo menos paguei!", "Lembra de mim? Eu ainda guardo a sua matrícula!"], [16, "Apostas BETs", "bilhete de aposta verde com chifres dourados e uma bola de futebol", "Gritei gol sem apostar um centavo!", "Você torce pelo gol. Eu torço pelo seu dinheiro!"], [18, "Seleção Brasileira na Copa", "bola com faixa verde e amarela", "Respira, torcida! Passamos de fase!", "Haja coração! Vai encarar a disputa de pênaltis?"], [19, "Senha Incorreta", "cadeado zangado", "Essa senha já foi utilizada!", "Faltou uma maiúscula, um símbolo e um milagre!"], [20, "Procrastinação", "preguiça de pijama", "Finalmente!", "Pra que começar hoje se existe amanhã?"], [21, "Medo de Tentar", "fantasminha tímido", "Coragem desbloqueada!", "E se não der certo logo de primeira?"], [22, "Insegurança", "espelho mágico rachado", "Eu sou capaz!", "Será que você dá conta mesmo?"], [23, "Dias Difíceis", "nuvem cinza triste", "Um dia de cada vez.", "Hoje até o céu acordou pesado…"], [24, "Vontade de Desistir", "dragãozinho cansado", "Cheguei até aqui. Vou até o fim!", "E se a gente parar por aqui?"], [26, "Juros Malditos", "porquinho com chifres", "Hoje não, banco!", "Enquanto você dormia, eu cresci mais um pouquinho!"], [28, "Vizinho da Furadeira", "furadeira possuída", "Domingo, 7h da manhã...", "Domingo, sete da manhã. Hora de pendurar um quadro!"], [32, "Pensamentos Negativos", "fumaça roxa", "Respirei fundo. Vou continuar!", "E se tudo der errado? E se… e se…"]].map(([id,name,look,line,intro])=>{
+const catalog=[[0, "Boletossauro", "dinossauro de boletos", "Pago! Ou quase...", "Você pagou uma conta? Nasceram mais duas!"], [1, "Monstro do IPVA", "carro dentuço", "Já pode dirigir em paz!", "Belo carro! Já separou a minha parte?"], [2, "Fatura Infinita", "cartão com chifres", "Limite emocional restaurado!", "Passei só um cafezinho… em doze vezes!"], [3, "Supermercadão", "carrinho furioso", "Só vim comprar pão!", "Entrou pra comprar pão? Levo seu carrinho inteiro!"], [5, "Grupo da Família", "celular com 999 notificações", "Silenciado por um ano!", "Bom dia! Encaminhei só mais 999 mensagens."], [7, "Reunião Desnecessária", "notebook de gravata", "Poderia ter sido um e-mail!", "Vamos marcar uma reunião pra decidir a próxima?"], [8, "Calor de 50°", "sol suando em chamas", "Sensação térmica de air fryer!", "Até o ventilador pediu férias!"], [9, "Golpe do Pix", "criaturinha mascarada com celular", "Não cliquei no link!", "É só clicar aqui pra ganhar… uma dor de cabeça!"], [10, "Fake News", "jornal de nariz comprido", "Fonte? Vozes da minha cabeça!", "É verdade sim! Recebi no grupo da família!"], [12, "Wi-Fi Instável", "roteador com pernas", "Reconectando à realidade...", "Na hora do gol, eu travo!"], [14, "Academia Abandonada", "haltere chorando", "Pelo menos paguei!", "Lembra de mim? Eu ainda guardo a sua matrícula!"], [16, "Apostas BETs", "bilhete de aposta verde com chifres dourados e uma bola de futebol", "Gritei gol sem apostar um centavo!", "Você torce pelo gol. Eu torço pelo seu dinheiro!"], [18, "Seleção Brasileira na Copa", "bola com faixa verde e amarela", "Respira, torcida! Passamos de fase!", "Haja coração! Vai encarar a disputa de pênaltis?"], [19, "Senha Incorreta", "cadeado zangado", "Essa senha já foi utilizada!", "Faltou uma maiúscula, um símbolo e um milagre!"], [20, "Procrastinação", "preguiça de pijama", "Finalmente!", "Pra que começar hoje se existe amanhã?"], [21, "Medo de Tentar", "fantasminha tímido", "Coragem desbloqueada!", "E se não der certo logo de primeira?"], [22, "Insegurança", "espelho mágico rachado", "Eu sou capaz!", "Será que você dá conta mesmo?"], [23, "Dias Difíceis", "nuvem cinza triste", "Um dia de cada vez.", "Hoje até o céu acordou pesado…"], [24, "Vontade de Desistir", "dragãozinho cansado", "Cheguei até aqui. Vou até o fim!", "E se a gente parar por aqui?"], [26, "Juros Malditos", "porquinho com chifres", "Hoje não, banco!", "Enquanto você dormia, eu cresci mais um pouquinho!"], [28, "Vizinho da Furadeira", "furadeira possuída", "Domingo, 7h da manhã...", "Domingo, sete da manhã. Hora de pendurar um quadro!"], [32, "Pensamentos Negativos", "fumaça roxa", "Respirei fundo. Vou continuar!", "E se tudo der errado? E se… e se…"]].map(([id,name,look,line,intro])=>{
  const fixedMonth=C.fixedMonths[id],heart=[20,21,22,23,24,32].includes(id);
  return {id,name,look,line,intro,color:palette[id],fixedMonth,category:heart?'emoção':'cotidiano',month:fixedMonth??(heart?11:[1,3,5,8,2,4,9,7,2,4][id%10]),
- animation:id%4,attack:'$ $ $ % ◷ ! ♪ @ ☀ $ ? ? ))) % ! $ $ ! ⚽ ? ◷ ? ! ☂ ? $ $ ! ! ◷ ! ☂ ?'.split(' ')[id]};
+ animation:id%4,attack:'$ $ $ % ◷ ! - @ ☀ $ ? ? ))) % ! $ $ ! ⚽ ? ◷ ? ! ☂ ? $ $ ! ! ◷ ! ☂ ?'.split(' ')[id]};
 });
 const bossData={id:33,name:'O Grande 2026',intro:'Achou que eu ia acabar tão fácil assim? Quero ver você me superar!',color:'#ffdf90',attack:'$',animation:2};
 const $=id=>document.getElementById(id), clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t),pick=a=>a[Math.floor(Math.random()*a.length)],many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i));
@@ -446,19 +457,26 @@ function go(s){
  refresh()
 }
 function start(skip=false){
- games++;paused=false;resume=0;clock=0;fx=[];clearKeys();g={m:0,team:lineup(),tips:!skip,won:0,hits:0,stars:0,damageTaken:0,finishSeconds:null,vital:100,blink:0,evaded:0,dodgeLesson:0,taunt:'',tauntTime:0,tauntCount:0,heroSpeech:0,missile:null,trips:0,clears:0,air:0,y:0,land:0,road:0,objects:[],enemy:null,hp:0,phase:0,enc:0,id:0,spent:0,combo:0,shots:[],cool:0,swing:0,freeze:0,ouch:0,protect:0,bad:null,flash:0,alert:0,run:0,origin:0,january:null,speed:0,note:'',noteTime:0,remind:0,boss:false,secs:0};
+ games++;paused=false;resume=0;clock=0;fx=[];clearKeys();g={m:0,team:lineup(),tips:!skip,won:0,hits:0,stars:0,damageTaken:0,finishSeconds:null,vital:100,blink:0,evaded:0,dodgeLesson:0,taunt:'',tauntTime:0,tauntCount:0,heroSpeech:0,missile:null,trips:0,clears:0,air:0,y:0,land:0,road:0,objects:[],enemy:null,hp:0,phase:0,enc:0,id:0,spent:0,combo:0,shots:[],cool:0,swing:0,freeze:0,ouch:0,protect:0,bad:null,flash:0,alert:0,run:0,origin:0,speed:0,note:'',noteTime:0,remind:0,boss:false,secs:0};
  music(0);go(skip?'count':'help1');if(skip)sound('count')
 }
-// Janeiro mantém o ritmo original. O chefão usa o mesmo teto de dezembro.
+// Os projéteis mantêm a progressão própria até dezembro.
 function monthProgress(){return clamp(g.m/(C.months.length-1))}
-function roadPace(){return 1+.24*monthProgress()}
+// Janeiro = 0. A corrida sobe 0,1× por mês até novembro e estabiliza.
+function roadPace(){return 1+Math.min(g.m,10)/10}
+// Reduz a duração do pulo gradualmente e mantém o aviso centrado no salto.
+function jumpPace(){return Math.sqrt(roadPace())}
+function jumpCue(distance){
+ const relative=distance/jumpPace();
+ return g.tips&&!g.air&&relative<=C.cueStart&&relative>=C.cueEnd
+}
 function road(){
  // A vitória já reinicia a corrida. Reserve ainda uma folga para a largura
  // da silhueta antes de deixar o primeiro objeto entrar na tela.
- let n=C.counts[g.m],lead=g.m?Math.max(C.travel,C.portraitTravel):Math.max(C.first,C.firstPortrait);
+ const n=C.counts[g.m],lead=Math.max(C.travel,C.portraitTravel);
  let first=Math.max(C.free+lead+.23-(g.m?.56:0),g.m===0?4.85:3.91);
- g.origin=g.road;if(g.m===1)g.january=g.origin;
- g.run=0;g.speed=g.m?roadPace():0;g.enemy=null;g.combo=0;g.objects=[];
+ g.origin=g.road;
+ g.run=0;g.speed=roadPace();g.enemy=null;g.combo=0;g.objects=[];
  let i=g.m===0?0:C.counts.slice(0,g.m).reduce((a,b)=>a+b,0);
  for(let j=0;j<n;j++){
   let at=first+j*Math.max(C.gap,C.jump+C.recover+.05);
@@ -482,7 +500,8 @@ function jump(){if(fight()&&g.tauntTime>0)return;if((running()&&state!=='month')
 function tryJump(){
  if(jumpQ>0&&!g.air&&state!=='recover'&&!(state==='run'&&g.objects.every(o=>o.done))){
   // Na rajada final, o salto termina antes do próximo disparo.
-  g.jumpTime=state==='bossFight'&&g.phase===2 ? .62 : C.jump;
+  g.jumpTime=state==='run' ? C.jump/jumpPace() : C.jump;
+  if(state==='bossFight'&&g.phase===2)g.jumpTime=.62;
   g.air=.0001;g.noteTime=0;jumpQ=0;sound('jump');burst('dust',.22,0,6)
  }
 }
@@ -595,9 +614,7 @@ function tick(dt){
  for(let key of ['cool','swing','land','flash','freeze','blink','protect','ouch','noteTime','tauntTime'])g[key]=Math.max(0,g[key]-dt);
  if(state!=='phase'){
   if(g.air){
-   // Encurta o salto na pista em até 5%, mantendo altura e salto de combate.
-   const pace=state==='run'?1+.05*monthProgress():1;
-   g.air+=dt*pace;let k=g.air/g.jumpTime;g.y=4*C.height*k*(1-k);
+   g.air+=dt;let k=g.air/g.jumpTime;g.y=4*C.height*k*(1-k);
    if(k>=1){g.y=g.air=0;g.land=.14;burst('dust',.22,0,5)}
   }
   if(running()||fight())tryJump()
@@ -930,7 +947,7 @@ function looseHair(cut,hair,skin){
  if(cut!==4&&cut!==5)path('M-22 -11Q-14 -25 1 -23L-6 -18Z','#ffffff38');
 }
 function hero(x,y,k,j,f,a,u={}){
- let run=u.run||0,air=u.air,sw=u.swing||0,combo=(u.combo||1)-1,sc=sin(a*15)*run,bob=sin(a*3)*1.7-Math.abs(sc)*4,hair=f?['#8f354f','#542957','#ab4d28'][j]:['#733942','#34204f','#61313a'][j],skin=u.skin||C.skins[tone],
+ let run=u.run||0,air=u.air,sw=u.swing||0,combo=(u.combo||1)-1,sc=sin((u.stride??a)*15)*Math.min(1,run),bob=sin(a*3)*1.7-Math.abs(sc)*4,hair=f?['#8f354f','#542957','#ab4d28'][j]:['#733942','#34204f','#61313a'][j],skin=u.skin||C.skins[tone],
  main=C.colors[j],coat=['#668dd7','#7240cf','#13996c'][j],light=['#e0f8ff','#d19aff','#9afe9b'][j],metal=gradLocal;
  function gradLocal(){return grad(-111,68,'#ffffff','#94d8ff','#5b7ac5')}
  const demo=!!u.skin,cut=demo?0:look.cut,custom=!demo&&look.dye;
@@ -1061,7 +1078,6 @@ function monster(d,x,y,k,a,hurt,phase,taunt,die){
  path('M-42 -21H39L30 23H-32Z',c,D);path('M-55 -31H-44L-31 29H32',null,D,5);for(let x=-27;x<32;x+=10)line(x,-19,x,20,'#ffffff7a',2);break;
  case 4:for(let s of [-1,1])oval(s*24,-30,16,13,c,D);oval(0,0,37,37,B,D,6);path('M0 -24V-14L11 -21',null,D,3);break;
  case 5:case 9:body(59,81,10,D);box(-25,-33,50,60,6,c);oval(0,33,4,4,B);if(i===5){box(2,-42,41,21,10,'#f53d60',D,2);label('999',22,-30,16)}else{box(-31,-14,62,26,10,'#493967',D);for(let s of [-1,1])oval(s*14,1,9,10,B)}break;
- case 6:box(-16,9,32,35,6,'#694e95',D);oval(0,-5,36,35,c,D);for(let j=0;j<4;j++)line(-21,-25+j*4,21,-25+j*4,D,1);break;
  case 7:body(83,62,9,D);box(-36,-25,72,49,4,c);box(-47,28,94,7,3,'#e2edff',D);path('M-5 21H5L9 39 0 46 -9 39Z','#f75574',D);break;
  case 8:star(0,0,53,'#ff7826',D,12);oval(0,0,34,34,c,D);path('M26 -30Q41 -10 26 -11Q17 -12 26 -30','#73eaff',D,1.5);break;
  case 10:body(76,68,3);label('NEWS',0,-22,16,D);for(let j=0;j<3;j++)line(-31,20+j*4,24,20+j*4,D,1);break;
@@ -1142,12 +1158,9 @@ function enemyX(){
  let approach=state==='bossIntro'?clamp((t-.24)/1.4):state==='approach'?t/C.approach:1;
  return mix(1.26,dest,ease(clamp(approach)))
 }
-// O terreno e os obstáculos usam uma única coordenada de câmera. A passagem
-// para fevereiro preserva a distância já percorrida no ritmo do tutorial.
+// Escala constante desde janeiro. A orientação só muda o enquadramento.
 function roadOffset(position){
- const vertical=portraitStrength(),end=g.january??Infinity;
- const intro=Math.min(position,end),rest=position-intro;
- return W*.78*(intro/mix(C.first,C.firstPortrait,vertical)+rest/mix(C.travel,C.portraitTravel,vertical))
+ return W*.78*position/mix(C.travel,C.portraitTravel,portraitStrength())
 }
 function obstacleScale(){return clamp(U*1.16,Math.min(64,W*.215),U*1.42)/100}
 let prevSize=0,prevTop=null;
@@ -1231,7 +1244,7 @@ function renderPlay(){
    const dx=x+roadOffset(o.world)-scroll;
    if(dx < -U||dx>W+Math.max(U,.1*W))continue;
    const dist=o.world-g.road;
-   const cue=!o.done&&!g.air&&dist<=C.cueStart&&dist>=C.cueEnd&&g.tips;
+   const cue=!o.done&&jumpCue(dist);
    plantedObstacle(o.kind,dx,F,obstacleScale(),cue);
    if(o.missed)continue;
    for(let j=0;j<3;j++)if(!o.stars[j]){
@@ -1282,30 +1295,34 @@ function renderPlay(){
    for(let n=0;n<3;n++)line(-U*(.85-n*.1),-U*(.04+n*.077),-U*(.32-n*.04),-U*(.04+n*.077),'#fff9dd',Math.max(2,U*.036));
    end();
   }
-  drawPlayer(x,y,k,{run,slip,air:g.air,angle:angle+(g.ouch?-.17:0),hurt:state==='recover'||g.ouch>0,squish:1-.14*sin(g.land/.14*PI),swing:g.swing/.39,combo:g.combo,wave:die&&t>.4});
+  drawPlayer(x,y,k,{run,stride:finale?anim:g.road,slip,air:g.air,angle:angle+(g.ouch?-.17:0),hurt:state==='recover'||g.ouch>0,squish:1-.14*sin(g.land/.14*PI),swing:g.swing/.39,combo:g.combo,wave:die&&t>.4});
   if(wear)obstacle(5,x,y-U*1.04,k*.78);
   if(state==='recover'&&g.trip===1)for(let i=0;i<6;i++)oval(x+cos(i*5)*U*.28,y-U*(.84-(t*1.2+i/6)%.78),3*k,6*k,'#40bffd')
  }
  renderFx()
 }
 // Reduz apenas a resolução do mundo se o navegador perder quadros por um segundo.
-let pixelBudget=2400000,sampleStart=0,sampleFrames=0;
+let pixelBudget=2400000,portraitBudget=1550000,sampleStart=0,sampleFrames=0;
 function trackFrames(ms,delta){
- if(!playing()||paused||document.hidden||state==='challenge'||delta>=.1){
+ if(!playing()||paused||document.hidden||state==='challenge'||delta>=.25){
   sampleStart=0;return
  }
  if(!sampleStart){sampleStart=ms;sampleFrames=0;return}
  sampleFrames++;
  if(ms-sampleStart<1000)return;
  const fps=sampleFrames*1000/(ms-sampleStart);
- if(fps<53&&W>=H&&W*H*ratio*ratio>1100000){
-  pixelBudget=Math.max(1100000,Math.round(W*H*ratio*ratio*.76))
+ const pixels=W*H*ratio*ratio;
+ if(H>W&&fps<48&&ratio>1.15){
+  portraitBudget=Math.max(Math.ceil(W*H*1.15**2),Math.round(pixels*.76))
+ }else if(W>=H&&fps<53&&pixels>1100000){
+  pixelBudget=Math.max(1100000,Math.round(pixels*.76))
  }
  sampleStart=ms;sampleFrames=0
 }
 function render(){
  let el=$('world');W=el.clientWidth;H=el.clientHeight;if(!W||!H)return;
- ratio=Math.min(devicePixelRatio||1,H>W&&playing()?1.65:2,Math.sqrt((H>W?1550000:playing()?pixelBudget:2400000)/W/H));
+ const budget=H>W?(playing()?portraitBudget:1550000):(playing()?pixelBudget:2400000);
+ ratio=Math.min(devicePixelRatio||1,H>W&&playing()?1.65:2,Math.sqrt(budget/W/H));
  setCanvas(el,W,H,ratio);
  let home=state==='home',ending=['letter','results'].includes(state),portrait=W/H<.8;
  F=H*(home?(portrait?.655:.68):.73);U=Math.min(W*.205,H*clamp(.146+(H-520)*.00023,.146,.183));
@@ -1461,7 +1478,6 @@ const heroDialogue={
  "Limite emocional restaurado!": "li/i mi/I te/i e/e mo/o ci/i o/o nal/A res/e tau/l ra/A do/u !",
  "Só vim comprar pão!": "só/Ó vim/Ĩ com/õ prar/A pão/B !",
  "Silenciado por um ano!": "si/i len/ẽ ci/i a/A do/u por/o um/ũ a/Ã no/u !",
- "Escutado em 2x!": "es/i cu/u ta/A do/u em/ẽ dois/J ve/E zes/i !",
  "Poderia ter sido um e-mail!": "po/o de/e ri/I a/a ter/E si/I do/u um/ũ e/i mail/W !",
  "Sensação térmica de air fryer!": "sen/ẽ sa/a ção/B tér/É mi/i ca/a de/i air/É fry/Y er/a !",
  "Não cliquei no link!": "não/B cli/i quei/W no/u lin/Ĩ qui/i !",
@@ -1645,15 +1661,22 @@ $('audio').onclick=e=>{if(e.detail&&playing())$('audio').blur();muted=!muted;sou
 function textAt(id,s){let el=$(id);if(el.textContent!==s)el.textContent=s}
 function add(root,tag,str,cls=''){let el=document.createElement(tag);el.className=cls;el.textContent=str;root.append(el);return el}
 function btn(root,label,fn,cls=''){let el=add(root,'button',label,cls);el.onclick=()=>{unlock();sound('tap');fn()};return el}
-let panel=$('panel'),overlay='',lastFocus=null,pauseFocus=null;
+let panel=$('panel'),overlay='',lastFocus=null;
 const dialogOpen=()=>!!overlay||paused&&!resume;
 function modal(type,origin=document.activeElement){lastFocus=origin;overlay=type;refresh()}
-function closeModal(){const origin=lastFocus;lastFocus=null;overlay='';refresh();origin?.focus({preventScroll:true})}
+let imageURL='';
+function closeModal(){
+ if(imageURL){
+  const url=imageURL;imageURL='';
+  setTimeout(()=>URL.revokeObjectURL(url),60000)
+ }
+ const origin=lastFocus;lastFocus=null;overlay='';panel.replaceChildren();refresh();
+ origin?.focus({preventScroll:true})
+}
 function resumeGame(){resume=2.1;refresh()}
 function restorePlayFocus(){
- const target=pauseFocus?.getClientRects().length?pauseFocus:$('pause');
- pauseFocus=null;
- target.focus({preventScroll:true});
+ // Espaço e Enter voltam a comandar o personagem depois da contagem.
+ $('play').focus({preventScroll:true});
 }
 function menu(title,tag=''){
  panel.className='panel';panel.replaceChildren();$('menu').scrollTop=0;if(tag)add(panel,'div',tag,'tag');add(panel,'h1',title).id='panelTitle';panel.focus({preventScroll:true})
@@ -1765,15 +1788,18 @@ function refresh(){
  $('home').hidden=state!=='home'||!!overlay;$('play').hidden=!(playing()||help)||paused&&!resume;
  $('pause').hidden=!playing()||paused;$('ending').hidden=!ending;$('ending').inert=!!overlay;
  const dialog=dialogOpen();
- $('tools').inert=dialog;
+ $('tools').hidden=dialog;
  panel.setAttribute('aria-labelledby','panelTitle');
  if(dialog){panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true')}
  else{panel.removeAttribute('role');panel.removeAttribute('aria-modal')}
  $('menu').hidden=!show||!!resume;$('menu').className=overlay?'modal':help?'help':'';
  if(overlay==='credits'){
-  menu('Créditos','SUPERANDO '+C.year);add(panel,'p',C.credit,'display');add(panel,'p','Célere • '+speedrunGoal());add(panel,'p','Arte e efeitos criados para o jogo. Trilhas originais geradas com Sound da OpenAI.');
-  add(panel,'p','Lilita One • Juan Montoreano • SIL Open Font License 1.1. Licença completa incorporada ao HTML.');
-  let a=add(panel,'a','github.com/google/fonts/tree/main/ofl/lilitaone');a.style.overflowWrap='anywhere';a.href='https://github.com/google/fonts/tree/main/ofl/lilitaone';a.target='_blank';a.rel='noopener noreferrer';
+  menu('Créditos','SUPERANDO '+C.year);panel.classList.add('credits');
+  add(panel,'p',C.credit,'display');
+  add(panel,'p','Arte e efeitos criados para o jogo. Trilhas originais geradas com Sound da OpenAI.');
+  add(panel,'p','Fonte Lilita One de Juan Montoreano • SIL Open Font License 1.1. Licença completa incorporada ao HTML.');
+  const a=add(panel,'a','Ver a fonte e a licença');
+  a.href='https://github.com/google/fonts/tree/main/ofl/lilitaone';a.target='_blank';a.rel='noopener noreferrer';
   btn(add(panel,'div','','row'),'VOLTAR',closeModal,'main');return
  }
  if(overlay){sharePanel();return}
@@ -1794,8 +1820,8 @@ function refresh(){
  }else if(!playing())setup();
  if(playing()||help)hud()
 }
-// O formato da janela decide os lembretes. Os atalhos continuam funcionando.
-const wide=matchMedia('(orientation: landscape)');
+// O toque continua disponível em paisagem. Os atalhos funcionam em qualquer orientação.
+const wide=matchMedia('(orientation: landscape) and (pointer: fine)');
 function keyHints(){document.body.classList.toggle('keyboard',wide.matches)}
 keyHints();
 if(wide.addEventListener)wide.addEventListener('change',keyHints);
@@ -1807,7 +1833,7 @@ function controlGuide(){
  }
 }
 function mainMenu(){
- clearKeys();paused=false;resume=0;g=null;fx=[];player='';music(0);audioState();go('home');$('begin').focus({preventScroll:true})
+ stopSpeech();clearKeys();paused=false;resume=0;g=null;fx=[];player='';music(0);audioState();go('home');$('begin').focus({preventScroll:true})
 }
 function askExit(){
  menu('Voltar ao início?');add(panel,'p','Você vai sair desta partida e perder o progresso atual.');
@@ -1821,9 +1847,9 @@ $('play').addEventListener('click',confirmTap);
 let lastMark='',lastHp='',lastVital=-1,placement='';
 function hud(){
  let help=state.startsWith('help'),won=Math.min(12,g.won),boss=g.boss;
- if($('hud').hidden!==help)$('hud').hidden=help;
- const hideVital=help||['portal','midnight','finish'].includes(state);
- if($('vital').hidden!==hideVital)$('vital').hidden=hideVital;
+ const hideStats=help||state==='finish'||state==='portal'||state==='midnight';
+ if($('hud').hidden!==hideStats)$('hud').hidden=hideStats;
+ if($('vital').hidden!==hideStats)$('vital').hidden=hideStats;
  textAt('who',heroName()+' • '+role());textAt('month',boss?'Chefão':C.months[g.m]);textAt('points','✓ '+won+'/12   ★ '+g.stars);
  if(g.vital!==lastVital){
   lastVital=g.vital;let b=$('bar');b.style.width=g.vital+'%';b.className=g.vital<=25?'red':g.vital<=50?'amber':'';
@@ -1838,7 +1864,7 @@ function hud(){
  else if(state==='run'||state==='recover'||state==='approach'){
   let obj=g.objects.find(o=>!o.done),dist=obj?obj.world-g.road:9;
   if(g.noteTime>0){head=g.note;reply=true}
-  pulse=state==='run'&&dist<=C.cueStart&&dist>=C.cueEnd&&g.tips&&!g.air
+  pulse=state==='run'&&jumpCue(dist)
  }else if(intro){
   chapter=boss?'Desafio final':'Desafio de '+C.months[g.m];
   head=g.enemy.name;sub=g.enemy.intro
@@ -1849,7 +1875,7 @@ function hud(){
   if(state==='phase')sub=C.quotes[g.phase];
   else if(taunt)sub=g.taunt
  }else if(state==='finish'){head='2026 FOI DERROTADO!';reply=true}
- else if(state==='portal'){head='CONQUISTA DESBLOQUEADA!';sub='SOBREVIVENTE OFICIAL DE 2026!'}
+ else if(state==='portal'){head='2027 À VISTA!';sub='Prepare-se para a contagem regressiva!'}
  else if(state==='midnight')big=String(5-Math.floor(t));
  let key=hp?boss+'-'+g.hp:'';
  if(lastHp!==key){
@@ -1885,7 +1911,7 @@ function hud(){
  textAt('dodgeHint',dodge?'Pule quando o projétil se aproximar!':'');
  $('engage').hidden=!intro;
  for(let id of ['hit','jump']){
-  $(id).hidden=intro||!!resume||['portal','midnight','finish'].includes(state);
+  $(id).hidden=intro||!!resume||(hideStats&&!help);
   const stunned=fight()&&g.tauntTime>0;
   $(id).setAttribute('aria-disabled',String(stunned));
   $(id).classList.toggle('pulse',!stunned&&(help||(id==='hit'?ready&&!held.size:pulse)))
@@ -1939,7 +1965,7 @@ function renderAchievements(){
   ctx=previous;
   const copy=add(item,'div','');
   add(copy,'strong',achievement.name);
-  add(copy,'span',achievement.earned?'Desbloqueada':'- Bloqueada','achievementStatus');
+  add(copy,'span',achievement.earned?'Desbloqueada':'Bloqueada','achievementStatus');
   add(copy,'small',achievement.description);
  }
  const row=$('achievementShare');row.replaceChildren();
@@ -2004,7 +2030,7 @@ function results(){
  btn(row,'CRIAR OUTRO PERSONAGEM',()=>{
   player='';tone=2;look=freshLook();music(0);go('gender')
  },'newHero');
- btn(row,'CRÉDITOS',()=>modal('credits'),'credits')
+ const credits=btn(row,'CRÉDITOS',()=>modal('credits',credits),'credits')
 }
 $('ending').onscroll=()=>{if(state==='letter'&&$('summary').getBoundingClientRect().top<innerHeight*.75)state='results'};
 function card(){
@@ -2032,43 +2058,60 @@ function publicURL(source=C.url||location.href){
  }catch{return ''}
 }
 function shareText(){let link=publicURL();return C.share+(link?'Jogue aqui: '+link+'\n':'')+C.end}
-function download(){let a=document.createElement('a');a.href=$('preview').src;a.download=overlay==='achievements'?'Conquistas-Super-Ando-2026.png':'Feliz-2027.png';document.body.append(a);a.click();a.remove()}
+function cardFilename(){
+ return overlay==='achievements'?'Conquistas-Superando-'+C.year+'.png':'Feliz-'+C.next+'.png'
+}
+function download(){
+ const a=document.createElement('a');
+ a.href=$('preview').src;a.download=cardFilename();
+ document.body.append(a);a.click();a.remove()
+}
 function sharePanel(){
  const awards=overlay==='achievements',saving=overlay==='save';
  menu(awards?'Compartilhar conquistas':saving?'Seu cartão de Ano-Novo':'Compartilhar no WhatsApp');
- const filename=awards?'Conquistas-Super-Ando-2026.png':'Feliz-2027.png';
+ const filename=cardFilename();
  let pic=awards?achievementCard():card(),img=add(panel,'img','');img.id='preview';img.alt=(awards?'Conquistas de ':'Cartão de Ano-Novo de ')+heroName();img.src=pic.toDataURL('image/png');
- let status=add(panel,'p',saving?'Se o download não começar, abra a imagem ou mantenha o dedo sobre ela para salvar.':'No link do WhatsApp, o texto vai pronto. Para incluir o cartão, anexe o PNG salvo ou use o compartilhamento do aparelho.');
+ let nativeShare,payload;
+ const status=add(panel,'p',saving?'Se o download não começar, abra a imagem ou mantenha o dedo sobre ela para salvar.':'No link do WhatsApp, o texto vai pronto. Para incluir o cartão, anexe o PNG salvo ou use o compartilhamento do aparelho.');
  let row=add(panel,'div','','row');status.setAttribute('role','status');
  if(!saving){
-  let text=awards?achievementShareText():shareText(),area=add(panel,'textarea','');area.readOnly=true;area.value=text;area.id='shareText';area.setAttribute('aria-label','Texto para copiar');
+  const text=awards?achievementShareText():shareText(),area=add(panel,'textarea','');area.readOnly=true;area.value=text;area.id='shareText';area.setAttribute('aria-label','Texto para copiar');
   if(navigator.share){
-   let payload={text};
-   const nativeShare=btn(row,'PREPARANDO CARTÃO…',async()=>{
+   payload={text};
+   nativeShare=btn(row,'PREPARANDO CARTÃO…',async()=>{
     try{await navigator.share(payload)}
     catch(e){if(e.name!=='AbortError')status.textContent='Use o link ou copie o texto e salve a imagem.'}
    },'main');
    nativeShare.disabled=true;
-   pic.toBlob(blob=>{
-    if(!nativeShare.isConnected)return;
-    if(blob&&window.File){
-     const files=[new File([blob],filename,{type:'image/png'})];
-     if(navigator.canShare?.({files,text}))payload={text,files};
-    }
-    nativeShare.textContent=payload.files?(awards?'COMPARTILHAR IMAGEM':'COMPARTILHAR CARTÃO'):'COMPARTILHAR TEXTO';
-    nativeShare.disabled=false;
-   });
   }
   let a=add(row,'a','ABRIR WHATSAPP • TEXTO','btn');a.href='https://wa.me/?text='+encodeURIComponent(text);a.rel='noreferrer noopener';a.target='_blank';
   btn(row,'COPIAR TEXTO',async()=>{try{await navigator.clipboard.writeText(text);status.textContent='Texto copiado!'}catch{area.focus();area.select();status.textContent='Selecione Copiar no seu aparelho.'}})
  }
- btn(row,'BAIXAR PNG',download);btn(row,'ABRIR IMAGEM',()=>{pic.toBlob(blob=>{if(!blob)return;let url=URL.createObjectURL(blob);let a=add(panel,'a','Abrir PNG em nova aba');a.target='_blank';a.rel='noopener';a.href=url;a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},120000)})});
+ btn(row,'BAIXAR PNG',download);
+ // Prepare a URL antes do toque para abrir a imagem sem depender de pop-ups assíncronos.
+ const openImage=add(row,'a','ABRIR IMAGEM','btn');
+ openImage.hidden=true;openImage.target='_blank';openImage.rel='noopener noreferrer';
+ pic.toBlob(blob=>{
+  if(!img.isConnected||!openImage.isConnected)return;
+  if(blob){
+   imageURL=URL.createObjectURL(blob);
+   openImage.href=imageURL;openImage.hidden=false
+  }
+  if(!nativeShare)return;
+  if(blob&&window.File&&navigator.canShare){
+   const files=[new File([blob],filename,{type:'image/png'})];
+   try{if(navigator.canShare({...payload,files}))payload.files=files}
+   catch{ /* O compartilhamento de texto continua disponível. */ }
+  }
+  nativeShare.textContent=payload.files?(awards?'COMPARTILHAR IMAGEM':'COMPARTILHAR CARTÃO'):'COMPARTILHAR TEXTO';
+  nativeShare.disabled=false
+ },'image/png');
  btn(add(panel,'div','','row'),'VOLTAR',closeModal)
 }
 // Cada ponteiro e tecla mantém sua própria identidade. Um cancelamento nunca dispara um golpe.
 function pause(){
  if(!playing())return;
- if(!paused||resume){if(!paused)pauseFocus=document.activeElement;paused=true;resume=0;clearKeys();audioState();refresh()}
+ if(!paused||resume){paused=true;resume=0;clearKeys();audioState();refresh()}
 }
 $('pause').onclick=pause;
 for(let id of ['jump','hit']){
@@ -2081,7 +2124,7 @@ for(let id of ['jump','hit']){
 addEventListener('keydown',e=>{
  if(dialogOpen()){
   if(e.key==='Escape'){
-   e.preventDefault();
+   e.preventDefault();if(e.repeat)return;
    if(overlay)closeModal();else resumeGame();
   }else if(e.key==='Tab'){
    const items=Array.from(panel.querySelectorAll('button:not(:disabled),a[href],textarea,input')).filter(el=>el.getClientRects().length);
@@ -2094,7 +2137,7 @@ addEventListener('keydown',e=>{
   return;
  }
  if(!playing()||paused||e.ctrlKey||e.altKey||e.metaKey)return;
- if(e.code==='Escape'){e.preventDefault();pause();return}
+ if(e.code==='Escape'){e.preventDefault();if(!e.repeat)pause();return}
  if(e.target.closest?.('#tools button')&&['Enter','Space'].includes(e.code))return;
  if(state==='challenge'){
   if(e.code==='Enter'||e.code==='Space'){e.preventDefault();if(!e.repeat)confirmTap()}
@@ -2108,11 +2151,11 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{held.delete(e.code);if(['Space','ArrowUp'].includes(e.code))$('jump').classList.remove('down');if(!held.size)$('hit').classList.remove('down')});
 addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();stamp=0;audioState()});
-$('begin').onclick=()=>{unlock();sound('choose');go('gender')};$('creditsOpen').onclick=()=>{unlock();modal('credits')};textAt('by',C.credit);soundIcon();
+$('begin').onclick=()=>{unlock();sound('choose');go('gender')};$('creditsOpen').onclick=()=>{unlock();modal('credits',$('creditsOpen'))};textAt('by',C.credit);soundIcon();
 let accum=0;
 let lastPaint=-100;
 function frame(ms){
- let delta=stamp?clamp((ms-stamp)/1000,0,.1):0;stamp=ms;accum+=delta;trackFrames(ms,delta);
+ let delta=stamp?clamp((ms-stamp)/1000,0,.25):0;stamp=ms;accum+=delta;trackFrames(ms,delta);
  while(accum>=C.step){tick(C.step);accum-=C.step}
  // A simulação não depende da cadência de desenho dos menus.
  let interval=paused&&!resume?140:playing()&&state!=='challenge'?0:32;
